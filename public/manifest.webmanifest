@@ -1,0 +1,19 @@
+{
+  "name": "MOLLEANDO — Descubre, explora y colecciona",
+  "short_name": "MOLLEANDO",
+  "description": "App turística y comercial gamificada de Mollendo (Online / Offline).",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF6F0",
+  "theme_color": "#3E615C",
+  "icons": [
+    {
+      "src": "./chollonco.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
