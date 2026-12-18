@@ -151,14 +151,14 @@ export const NegocioViews: React.FC<Props> = ({
                 <input value={newName} onChange={e => setNewName(e.target.value)} placeholder="Ej. Restaurante La Brisa" style={{ width: '100%', padding: '8px 10px', borderRadius: 10, border: '1.5px solid var(--arena)', marginTop: 3 }} />
               </label>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                <label style={{ fontSize: 12, fontWeight: 700 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 8 }}>
+                <label style={{ fontSize: 12, fontWeight: 700, minWidth: 0 }}>
                   Rubro
                   <select value={newCat} onChange={e => setNewCat(e.target.value as BusinessCategory)} style={{ width: '100%', padding: 8, borderRadius: 10, border: '1.5px solid var(--arena)', marginTop: 3, background: '#fff' }}>
                     {BIZ_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
                   </select>
                 </label>
-                <label style={{ fontSize: 12, fontWeight: 700 }}>
+                <label style={{ fontSize: 12, fontWeight: 700, minWidth: 0 }}>
                   Capacidad (pers.)
                   <input type="number" min={1} value={newCapacity} onChange={e => setNewCapacity(Number(e.target.value) || 1)} style={{ width: '100%', padding: '8px 10px', borderRadius: 10, border: '1.5px solid var(--arena)', marginTop: 3 }} />
                 </label>
@@ -317,8 +317,8 @@ export const NegocioViews: React.FC<Props> = ({
                 style={{ width: '100%', padding: '8px 10px', borderRadius: 10, border: '1.5px solid var(--arena)', marginTop: 3 }}
               />
             </label>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-              <label style={{ fontSize: 12, fontWeight: 700 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 8 }}>
+              <label style={{ fontSize: 12, fontWeight: 700, minWidth: 0 }}>
                 Rubro / Categoría
                 <select
                   value={state.myBusiness.category}
@@ -328,7 +328,7 @@ export const NegocioViews: React.FC<Props> = ({
                   {BIZ_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
                 </select>
               </label>
-              <label style={{ fontSize: 12, fontWeight: 700 }}>
+              <label style={{ fontSize: 12, fontWeight: 700, minWidth: 0 }}>
                 Capacidad (personas)
                 <input
                   type="number"
@@ -390,22 +390,22 @@ export const NegocioViews: React.FC<Props> = ({
                 </button>
               </div>
             ))}
-            <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 0.8fr auto', gap: 6, marginTop: 4 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.3fr) minmax(0, 0.7fr) auto', gap: 6, marginTop: 4 }}>
               <input
                 placeholder="Producto / plato"
                 value={itemName}
                 onChange={e => setItemName(e.target.value)}
-                style={{ padding: '7px 9px', borderRadius: 10, border: '1.5px solid var(--arena)', fontSize: 12.5 }}
+                style={{ width: '100%', minWidth: 0, padding: '7px 9px', borderRadius: 10, border: '1.5px solid var(--arena)', fontSize: 12.5 }}
               />
               <input
                 placeholder="S/ 25"
                 value={itemPrice}
                 onChange={e => setItemPrice(e.target.value)}
-                style={{ padding: '7px 9px', borderRadius: 10, border: '1.5px solid var(--arena)', fontSize: 12.5 }}
+                style={{ width: '100%', minWidth: 0, padding: '7px 9px', borderRadius: 10, border: '1.5px solid var(--arena)', fontSize: 12.5 }}
               />
               <button
                 className="btn-accent"
-                style={{ padding: '7px 10px' }}
+                style={{ padding: '7px 10px', flexShrink: 0 }}
                 onClick={() => { onAddMenuItem(itemName, itemPrice); setItemName(''); setItemPrice(''); }}
               >
                 <Plus size={15} />
