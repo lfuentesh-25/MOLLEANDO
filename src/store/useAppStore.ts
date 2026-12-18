@@ -9,6 +9,14 @@ export interface PendingAction {
   timestamp: string;
 }
 
+export interface MunicipalDocs {
+  ruc: string;
+  licenseNumber: string;
+  licenseFileName?: string;
+  itseFileName?: string;
+  inFormalization: boolean;
+}
+
 export interface MyBusinessProfile {
   name: string;
   category: BusinessCategory;
@@ -23,11 +31,13 @@ export interface MyBusinessProfile {
   hasAccessibility: boolean;
   menu: MenuItem[];
   promoInfo: string;
+  docs: MunicipalDocs;
   posts: { id: string; text: string; date: string }[];
 }
 
 export interface AppState {
   profile: ProfileMode;
+  businessSignedIn: boolean;
   isOffline: boolean;
   xp: number;
   streakDays: number;
@@ -43,6 +53,7 @@ const STORAGE_KEY = 'molleando_mvp_state_v2';
 
 const DEFAULT_STATE: AppState = {
   profile: 'turista',
+  businessSignedIn: false,
   isOffline: false,
   xp: 0,
   streakDays: 0,
@@ -52,7 +63,7 @@ const DEFAULT_STATE: AppState = {
   pendingSync: [],
   businesses: INITIAL_BUSINESSES,
   myBusiness: {
-    name: 'Cevichería El Puerto (Mi Negocio)',
+    name: 'Cevichería El Puerto (Ejemplo)',
     category: 'Restaurante',
     address: 'Calle Comercio 245, Mollendo',
     zone: 'Cercado · Barrio Tradicional',
@@ -69,6 +80,12 @@ const DEFAULT_STATE: AppState = {
       { name: 'Jarra de chicha morada', price: 'S/ 12' },
     ],
     promoInfo: 'Menú marino familiar sábados y domingos (informativo, sin canje).',
+    docs: {
+      ruc: '20601234561',
+      licenseNumber: 'LIC-MPI-2024-0184',
+      licenseFileName: 'licencia_funcionamiento.pdf',
+      inFormalization: false,
+    },
     posts: [
       { id: 'p1', text: '¡Hoy tenemos pescado del día recién desembarcado en el muelle!', date: 'Hoy' },
     ],
@@ -187,6 +204,76 @@ export function useAppStore() {
     }));
   }, []);
 
+  const openExistingBusiness = useCallback((bizId?: string) => {
+    setState(s => {
+      if (!bizId) return { ...s, businessSignedIn: true };
+      const found = s.businesses.find(b => b.id === bizId);
+      if (!found) return { ...s, businessSignedIn: true };
+      return {
+        ...s,
+        businessSignedIn: true,
+        myBusiness: {
+          ...s.myBusiness,
+          name: found.name,
+          category: found.category,
+          address: found.address,
+          zone: found.zone,
+          hours: found.hours,
+          description: found.description,
+          hasParking: found.hasParking,
+          capacity: found.capacity,
+          hasWifi: found.hasWifi,
+          hasCardPayment: found.hasCardPayment,
+          hasAccessibility: found.hasAccessibility,
+          menu: found.menu,
+          promoInfo: found.promoInfo || '',
+        },
+      };
+    });
+  }, []);
+
+  const createNewBusiness = useCallback((profile: Omit<MyBusinessProfile, 'posts' | 'promoInfo' | 'menu'>) => {
+    setState(s => {
+      const newBiz: Business = {
+        id: `neg-${Date.now()}`,
+        name: profile.name,
+        category: profile.category,
+        address: profile.address,
+        zone: profile.zone || 'Mollendo',
+        hours: profile.hours,
+        description: profile.description || 'Negocio local registrado en MOLLEANDO.',
+        menu: [],
+        hasParking: profile.hasParking,
+        capacity: profile.capacity,
+        hasWifi: profile.hasWifi,
+        hasCardPayment: profile.hasCardPayment,
+        hasAccessibility: profile.hasAccessibility,
+        ratingAvg: 0,
+        attentionAvg: 0,
+        verifiedVisits: 0,
+        reviewsCount: 0,
+        lat: -17.0235 + (Math.random() - 0.5) * 0.004,
+        lng: -72.0142 + (Math.random() - 0.5) * 0.004,
+        isExample: true,
+      };
+      return {
+        ...s,
+        businessSignedIn: true,
+        businesses: [newBiz, ...s.businesses],
+        myBusiness: {
+          ...profile,
+          menu: [],
+          promoInfo: '',
+          posts: [{ id: `p-${Date.now()}`, text: `¡${profile.name} ya forma parte de MOLLEANDO!`, date: 'Ahora' }],
+        },
+      };
+    });
+  }, []);
+
+  const logoutBusiness = useCallback(() => {
+    setState(s => ({ ...s, businessSignedIn: false }));
+  }, []);
+
   const resetDemo = useCallback(() => {
     localStorage.removeItem(STORAGE_KEY);
     setState(DEFAULT_STATE);
@@ -204,6 +291,9 @@ export function useAppStore() {
     addMenuItem,
     removeMenuItem,
     addBusinessPost,
+    openExistingBusiness,
+    createNewBusiness,
+    logoutBusiness,
     resetDemo,
   };
 }

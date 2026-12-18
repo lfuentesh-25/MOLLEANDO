@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
-import { Megaphone, QrCode, CheckCircle2, Sparkles, Plus, Trash2 } from 'lucide-react';
+import {
+  Megaphone, QrCode, CheckCircle2, Sparkles, Plus, Trash2,
+  FolderOpen, FilePlus2, FileCheck2, LogOut, ArrowLeft
+} from 'lucide-react';
 import { AppState, MyBusinessProfile } from '../store/useAppStore';
 import { BusinessCategory, computeLeagueScore } from '../data/molleandoData';
 
@@ -12,6 +15,9 @@ interface Props {
   onAddMenuItem: (name: string, price: string) => void;
   onRemoveMenuItem: (idx: number) => void;
   onAddPost: (text: string) => void;
+  onOpenExisting: (bizId?: string) => void;
+  onCreateNew: (profile: Omit<MyBusinessProfile, 'posts' | 'promoInfo' | 'menu'>) => void;
+  onLogoutBusiness: () => void;
   onSwitchToTurista: () => void;
 }
 
@@ -20,8 +26,30 @@ const BIZ_CATEGORIES: BusinessCategory[] = [
 ];
 
 export const NegocioViews: React.FC<Props> = ({
-  tab, state, onUpdateBusiness, onAddMenuItem, onRemoveMenuItem, onAddPost, onSwitchToTurista
+  tab, state, onUpdateBusiness, onAddMenuItem, onRemoveMenuItem, onAddPost,
+  onOpenExisting, onCreateNew, onLogoutBusiness, onSwitchToTurista
 }) => {
+  const [authStep, setAuthStep] = useState<'choice' | 'open' | 'create'>('choice');
+  const [selectedExistingId, setSelectedExistingId] = useState(state.businesses[0]?.id || '');
+
+  // Create profile form state
+  const [newName, setNewName] = useState('');
+  const [newCat, setNewCat] = useState<BusinessCategory>('Restaurante');
+  const [newAddress, setNewAddress] = useState('');
+  const [newHours, setNewHours] = useState('Lun–Dom 09:00 – 21:00');
+  const [newDesc, setNewDesc] = useState('');
+  const [newCapacity, setNewCapacity] = useState(20);
+  const [newParking, setNewParking] = useState(false);
+  const [newWifi, setNewWifi] = useState(true);
+  const [newCard, setNewCard] = useState(true);
+  const [newAccess, setNewAccess] = useState(false);
+  const [ruc, setRuc] = useState('');
+  const [licenseNumber, setLicenseNumber] = useState('');
+  const [licenseFile, setLicenseFile] = useState('');
+  const [itseFile, setItseFile] = useState('');
+  const [inFormalization, setInFormalization] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+
   const [postText, setPostText] = useState('');
   const [itemName, setItemName] = useState('');
   const [itemPrice, setItemPrice] = useState('');
@@ -34,6 +62,212 @@ export const NegocioViews: React.FC<Props> = ({
     setSavedMsg(msg);
     setTimeout(() => setSavedMsg(null), 2200);
   };
+
+  // Gate screen: Abrir perfil vs Crear perfil
+  if (!state.businessSignedIn) {
+    return (
+      <div className="scroll-area">
+        <div className="card-3d-enter" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div style={{
+            background: 'linear-gradient(135deg, var(--sol) 0%, var(--roca) 100%)',
+            borderRadius: 18, padding: 16
+          }}>
+            <div style={{ fontSize: 11, fontWeight: 800, textTransform: 'uppercase' }}>Acceso Comercial</div>
+            <h2 style={{ fontSize: 21, marginTop: 2 }}>Perfil de Negocio</h2>
+            <p style={{ fontSize: 13, marginTop: 4 }}>
+              Administra tu vitrina, carta, horarios y revisa tu clasificación en Mollendo.
+            </p>
+          </div>
+
+          {authStep === 'choice' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <button
+                className="card"
+                onClick={() => setAuthStep('open')}
+                style={{ textAlign: 'left', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 12, borderLeft: '6px solid var(--mar)' }}
+              >
+                <FolderOpen size={28} color="var(--profundo)" />
+                <div>
+                  <div style={{ fontWeight: 800, fontSize: 15.5 }}>Abrir mi perfil</div>
+                  <div style={{ fontSize: 12.5, color: 'var(--salvia)' }}>Ya tengo un negocio registrado en MOLLEANDO</div>
+                </div>
+              </button>
+
+              <button
+                className="card"
+                onClick={() => setAuthStep('create')}
+                style={{ textAlign: 'left', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 12, borderLeft: '6px solid var(--sol)' }}
+              >
+                <FilePlus2 size={28} color="var(--profundo)" />
+                <div>
+                  <div style={{ fontWeight: 800, fontSize: 15.5 }}>Crear perfil de negocio</div>
+                  <div style={{ fontSize: 12.5, color: 'var(--salvia)' }}>Registra tu establecimiento con documentos municipales</div>
+                </div>
+              </button>
+
+              <button className="btn-outline" onClick={onSwitchToTurista}>
+                <Sparkles size={15} style={{ verticalAlign: 'middle', marginRight: 6 }} />
+                Volver al Perfil Turista
+              </button>
+            </div>
+          )}
+
+          {authStep === 'open' && (
+            <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <button onClick={() => setAuthStep('choice')} style={{ background: 'none', border: 'none', display: 'flex', alignItems: 'center', gap: 5, fontSize: 12.5, fontWeight: 700, cursor: 'pointer', color: 'var(--salvia)' }}>
+                <ArrowLeft size={14} /> Volver
+              </button>
+              <h3 style={{ fontSize: 16 }}>Selecciona tu negocio</h3>
+              <select
+                value={selectedExistingId}
+                onChange={e => setSelectedExistingId(e.target.value)}
+                style={{ width: '100%', padding: 10, borderRadius: 12, border: '1.5px solid var(--arena)', background: '#fff', fontSize: 13.5 }}
+              >
+                {state.businesses.map(b => (
+                  <option key={b.id} value={b.id}>{b.name} — {b.category}</option>
+                ))}
+              </select>
+              <button className="btn-primary" onClick={() => onOpenExisting(selectedExistingId)}>
+                <FolderOpen size={16} /> Abrir perfil seleccionado
+              </button>
+            </div>
+          )}
+
+          {authStep === 'create' && (
+            <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <button onClick={() => setAuthStep('choice')} style={{ background: 'none', border: 'none', display: 'flex', alignItems: 'center', gap: 5, fontSize: 12.5, fontWeight: 700, cursor: 'pointer', color: 'var(--salvia)' }}>
+                <ArrowLeft size={14} /> Volver
+              </button>
+              <h3 style={{ fontSize: 16 }}>Crear nuevo perfil de negocio</h3>
+
+              {formError && (
+                <div style={{ background: '#FFF0E6', border: '1.5px solid var(--sol)', padding: '8px 10px', borderRadius: 10, fontSize: 12, fontWeight: 700 }}>
+                  {formError}
+                </div>
+              )}
+
+              <label style={{ fontSize: 12, fontWeight: 700 }}>
+                Nombre comercial *
+                <input value={newName} onChange={e => setNewName(e.target.value)} placeholder="Ej. Restaurante La Brisa" style={{ width: '100%', padding: '8px 10px', borderRadius: 10, border: '1.5px solid var(--arena)', marginTop: 3 }} />
+              </label>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                <label style={{ fontSize: 12, fontWeight: 700 }}>
+                  Rubro
+                  <select value={newCat} onChange={e => setNewCat(e.target.value as BusinessCategory)} style={{ width: '100%', padding: 8, borderRadius: 10, border: '1.5px solid var(--arena)', marginTop: 3, background: '#fff' }}>
+                    {BIZ_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+                  </select>
+                </label>
+                <label style={{ fontSize: 12, fontWeight: 700 }}>
+                  Capacidad (pers.)
+                  <input type="number" min={1} value={newCapacity} onChange={e => setNewCapacity(Number(e.target.value) || 1)} style={{ width: '100%', padding: '8px 10px', borderRadius: 10, border: '1.5px solid var(--arena)', marginTop: 3 }} />
+                </label>
+              </div>
+
+              <label style={{ fontSize: 12, fontWeight: 700 }}>
+                Ubicación / Dirección en Mollendo *
+                <input value={newAddress} onChange={e => setNewAddress(e.target.value)} placeholder="Ej. Calle Arequipa 310, Mollendo" style={{ width: '100%', padding: '8px 10px', borderRadius: 10, border: '1.5px solid var(--arena)', marginTop: 3 }} />
+              </label>
+
+              <label style={{ fontSize: 12, fontWeight: 700 }}>
+                Horario de atención
+                <input value={newHours} onChange={e => setNewHours(e.target.value)} style={{ width: '100%', padding: '8px 10px', borderRadius: 10, border: '1.5px solid var(--arena)', marginTop: 3 }} />
+              </label>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, fontSize: 12, fontWeight: 600 }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 5 }}><input type="checkbox" checked={newParking} onChange={e => setNewParking(e.target.checked)} /> 🚗 Cochera</label>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 5 }}><input type="checkbox" checked={newWifi} onChange={e => setNewWifi(e.target.checked)} /> 📶 Wi-Fi</label>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 5 }}><input type="checkbox" checked={newCard} onChange={e => setNewCard(e.target.checked)} /> 💳 Yape/Tarjeta</label>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 5 }}><input type="checkbox" checked={newAccess} onChange={e => setNewAccess(e.target.checked)} /> ♿ Accesible</label>
+              </div>
+
+              {/* Documentos de licencia municipal */}
+              <div style={{ background: '#F4FAF8', border: '1.5px solid var(--mar)', borderRadius: 12, padding: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <div style={{ fontWeight: 800, fontSize: 12.5, display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <FileCheck2 size={16} /> Documentos de Licencia Municipal (Islay)
+                </div>
+
+                <label style={{ fontSize: 11.5, fontWeight: 700 }}>
+                  RUC del titular o empresa
+                  <input value={ruc} onChange={e => setRuc(e.target.value)} placeholder="11 dígitos (ej. 20601234561)" style={{ width: '100%', padding: '7px 9px', borderRadius: 8, border: '1px solid var(--arena)', marginTop: 2, background: '#fff' }} />
+                </label>
+
+                <label style={{ fontSize: 11.5, fontWeight: 700 }}>
+                  N.º Licencia de Funcionamiento Municipal
+                  <input value={licenseNumber} onChange={e => setLicenseNumber(e.target.value)} placeholder="Ej. LIC-MPI-2026-0042" disabled={inFormalization} style={{ width: '100%', padding: '7px 9px', borderRadius: 8, border: '1px solid var(--arena)', marginTop: 2, background: '#fff' }} />
+                </label>
+
+                <label style={{ fontSize: 11.5, fontWeight: 700 }}>
+                  Adjuntar Licencia de Funcionamiento (PDF / Foto)
+                  <input
+                    type="file"
+                    accept=".pdf,image/*"
+                    disabled={inFormalization}
+                    onChange={e => setLicenseFile(e.target.files?.[0]?.name || '')}
+                    style={{ width: '100%', fontSize: 11, marginTop: 3 }}
+                  />
+                  {licenseFile && <span style={{ fontSize: 11, color: 'var(--profundo)' }}>✓ {licenseFile}</span>}
+                </label>
+
+                <label style={{ fontSize: 11.5, fontWeight: 700 }}>
+                  Adjuntar Certificado ITSE / Defensa Civil (opcional)
+                  <input
+                    type="file"
+                    accept=".pdf,image/*"
+                    onChange={e => setItseFile(e.target.files?.[0]?.name || '')}
+                    style={{ width: '100%', fontSize: 11, marginTop: 3 }}
+                  />
+                  {itseFile && <span style={{ fontSize: 11, color: 'var(--profundo)' }}>✓ {itseFile}</span>}
+                </label>
+
+                <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11.5, fontWeight: 700 }}>
+                  <input type="checkbox" checked={inFormalization} onChange={e => setInFormalization(e.target.checked)} />
+                  En proceso de formalización (sujeto a verificación en campo)
+                </label>
+              </div>
+
+              <button
+                className="btn-primary"
+                onClick={() => {
+                  if (!newName.trim() || !newAddress.trim()) {
+                    setFormError('Completa el nombre comercial y la dirección.');
+                    return;
+                  }
+                  if (!inFormalization && (!ruc.trim() || (!licenseNumber.trim() && !licenseFile))) {
+                    setFormError('Ingresa el RUC y tu Licencia Municipal (o marca "En proceso de formalización").');
+                    return;
+                  }
+                  setFormError(null);
+                  onCreateNew({
+                    name: newName.trim(),
+                    category: newCat,
+                    address: newAddress.trim(),
+                    zone: 'Mollendo',
+                    hours: newHours,
+                    description: newDesc.trim() || `${newCat} en Mollendo.`,
+                    hasParking: newParking,
+                    capacity: newCapacity,
+                    hasWifi: newWifi,
+                    hasCardPayment: newCard,
+                    hasAccessibility: newAccess,
+                    docs: {
+                      ruc: ruc.trim(),
+                      licenseNumber: licenseNumber.trim(),
+                      licenseFileName: licenseFile,
+                      itseFileName: itseFile,
+                      inFormalization,
+                    },
+                  });
+                }}
+              >
+                <CheckCircle2 size={16} /> Crear perfil y publicar en MOLLEANDO
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="scroll-area">
@@ -50,13 +284,27 @@ export const NegocioViews: React.FC<Props> = ({
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div style={{
             background: 'linear-gradient(135deg, var(--sol) 0%, var(--roca) 100%)',
-            borderRadius: 18, padding: 14
+            borderRadius: 18, padding: 14, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start'
           }}>
-            <div style={{ fontSize: 11, fontWeight: 800, textTransform: 'uppercase' }}>Perfil Comercial Independiente</div>
-            <h2 style={{ fontSize: 19, marginTop: 2 }}>{state.myBusiness.name}</h2>
-            <div style={{ fontSize: 12, fontWeight: 600, marginTop: 2 }}>
-              {state.myBusiness.category} · {state.myBusiness.address}
+            <div>
+              <div style={{ fontSize: 11, fontWeight: 800, textTransform: 'uppercase' }}>Perfil Comercial Activo</div>
+              <h2 style={{ fontSize: 19, marginTop: 2 }}>{state.myBusiness.name}</h2>
+              <div style={{ fontSize: 12, fontWeight: 600, marginTop: 2 }}>
+                {state.myBusiness.category} · {state.myBusiness.address}
+              </div>
+              <div style={{ fontSize: 11, marginTop: 4, fontWeight: 700 }}>
+                {state.myBusiness.docs?.inFormalization
+                  ? '🟡 En proceso de formalización'
+                  : `📄 Licencia: ${state.myBusiness.docs?.licenseNumber || state.myBusiness.docs?.licenseFileName || 'Registrada'}`}
+              </div>
             </div>
+            <button
+              onClick={onLogoutBusiness}
+              title="Cambiar o cerrar perfil de negocio"
+              style={{ background: 'rgba(255,255,255,0.85)', border: 'none', borderRadius: 10, padding: '6px 8px', cursor: 'pointer', fontSize: 11, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 4 }}
+            >
+              <LogOut size={13} /> Cambiar
+            </button>
           </div>
 
           <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -108,7 +356,6 @@ export const NegocioViews: React.FC<Props> = ({
               />
             </label>
 
-            {/* Amenities checkboxes */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, fontSize: 12.5, fontWeight: 600 }}>
               <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                 <input type="checkbox" checked={state.myBusiness.hasParking} onChange={e => onUpdateBusiness({ hasParking: e.target.checked })} />
@@ -133,7 +380,6 @@ export const NegocioViews: React.FC<Props> = ({
             </button>
           </div>
 
-          {/* Carta / Catálogo */}
           <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <h3 style={{ fontSize: 15 }}>Carta / Catálogo de productos y precios</h3>
             {state.myBusiness.menu.map((m, idx) => (

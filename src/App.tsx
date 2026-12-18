@@ -10,7 +10,7 @@ export function App() {
   const {
     state, setProfile, toggleOffline, visitPlaceQR, rateBusinessQR,
     toggleFavorite, syncPending, updateMyBusiness, addMenuItem, removeMenuItem,
-    addBusinessPost, resetDemo
+    addBusinessPost, openExistingBusiness, createNewBusiness, logoutBusiness, resetDemo
   } = useAppStore();
 
   const [tTab, setTTab] = useState<TuristaTab>('inicio');
@@ -81,6 +81,9 @@ export function App() {
             onAddMenuItem={addMenuItem}
             onRemoveMenuItem={removeMenuItem}
             onAddPost={addBusinessPost}
+            onOpenExisting={openExistingBusiness}
+            onCreateNew={createNewBusiness}
+            onLogoutBusiness={logoutBusiness}
             onSwitchToTurista={() => setProfile('turista')}
           />
         )}
