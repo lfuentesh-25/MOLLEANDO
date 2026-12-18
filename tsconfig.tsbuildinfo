@@ -1,1 +1,1 @@
-{"root":["./src/app.tsx","./src/main.tsx","./src/data/molleandodata.ts","./src/store/useappstore.ts","./src/views/negocioviews.tsx","./src/views/turistaviews.tsx"],"version":"5.6.3"}
+{"root":["./src/app.tsx","./src/main.tsx","./src/components/mollendomap.tsx","./src/data/molleandodata.ts","./src/store/useappstore.ts","./src/views/negocioviews.tsx","./src/views/turistaviews.tsx"],"version":"5.6.3"}

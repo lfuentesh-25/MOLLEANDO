@@ -9,7 +9,8 @@ import { NegocioViews, NegocioTab } from './views/NegocioViews';
 export function App() {
   const {
     state, setProfile, toggleOffline, visitPlaceQR, rateBusinessQR,
-    toggleFavorite, syncPending, updateMyBusiness, addBusinessPost
+    toggleFavorite, syncPending, updateMyBusiness, addMenuItem, removeMenuItem,
+    addBusinessPost, resetDemo
   } = useAppStore();
 
   const [tTab, setTTab] = useState<TuristaTab>('inicio');
@@ -69,6 +70,7 @@ export function App() {
             onRateBusiness={rateBusinessQR}
             onToggleFavorite={toggleFavorite}
             onSync={syncPending}
+            onResetDemo={resetDemo}
             onSwitchToNegocio={() => setProfile('negocio')}
           />
         ) : (
@@ -76,6 +78,8 @@ export function App() {
             tab={nTab}
             state={state}
             onUpdateBusiness={updateMyBusiness}
+            onAddMenuItem={addMenuItem}
+            onRemoveMenuItem={removeMenuItem}
             onAddPost={addBusinessPost}
             onSwitchToTurista={() => setProfile('turista')}
           />
